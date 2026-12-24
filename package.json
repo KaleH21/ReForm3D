@@ -2,7 +2,9 @@
   "name": "reform-3d",
   "private": true,
   "packageManager": "pnpm@10.15.0",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "setup": "pnpm install && python -m uv sync --directory server",
     "dev": "concurrently -k -n api,web \"python -m uv run --directory server uvicorn reform.main:app --host 127.0.0.1 --port 8273 --reload\" \"pnpm --dir web dev\"",
@@ -15,6 +17,8 @@
     "check:web-types": "pnpm --dir web typecheck",
     "check:web-tests": "pnpm --dir web test",
     "check:contracts": "pnpm openapi && pnpm types --check",
+    "test:integration": "python -m uv run --no-sync --directory server pytest -q tests/integration",
+    "test:all": "pnpm check && pnpm test:integration",
     "contracts": "pnpm openapi && pnpm types",
     "openapi": "python -m uv run --no-sync --directory server python scripts/export_openapi.py build/openapi.json",
     "types": "openapi-typescript server/build/openapi.json -o web/src/shared/api/schema.d.ts",
@@ -22,6 +26,7 @@
   },
   "devDependencies": {
     "concurrently": "10.1.0",
+    "gltf-validator": "2.0.0-dev.3.10",
     "openapi-typescript": "7.13.0",
     "typescript": "^5.9.0"
   }

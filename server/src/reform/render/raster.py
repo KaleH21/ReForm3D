@@ -10,16 +10,11 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from reform.geometry.material import Material
 from reform.geometry.mesh import FaceGroup, Mesh
 from reform.render.camera import OrthographicCamera
 
 NO_TRIANGLE = -1
-
-
-@dataclass(frozen=True, slots=True)
-class Material:
-    rgb: tuple[int, int, int]
-    texture: NDArray[np.uint8] | None = None  # (h, w, 3), thay cho rgb khi mesh có UV
 
 
 @dataclass(frozen=True, slots=True)

@@ -27,7 +27,7 @@ Phiên bản là bản mới nhất trên PyPI và npm ngày 2026-12-24. Đã đ
 | API | FastAPI 0.168.4, Uvicorn 0.58.0, Pydantic 2.14.4 | MIT, BSD-3, MIT |
 | Ảnh | opencv-python-headless 5.1.0.95, Pillow 13.0.0 | Apache-2.0, MIT-CMU |
 | Hình học | NumPy 2.5.5, Shapely 2.2.0 | BSD-3 và phụ, BSD-3 |
-| Ghi GLB | pygltflib 1.16.5 | Cần xác minh |
+| Ghi GLB | pygltflib 1.16.5 | MIT |
 | Đọc lại lưới tĩnh | Trimesh 5.2.6 | MIT |
 | Rasterizer | NumPy trước; Numba 0.68.1 nếu đo thấy chậm | BSD |
 | Web | React 19.3.1, Vite 8.4.6, TypeScript 7.1.2 | MIT, MIT, Apache-2.0 |

@@ -14,6 +14,10 @@ ERROR_TEXTS: Mapping[str, ErrorText] = {
         "Đường viền tự cắt hoặc chồng lên nhau.",
         "Kéo các điểm được đánh dấu ra xa nhau rồi dựng lại.",
     ),
+    "EXPORT_CHECK_FAILED": ErrorText(
+        "Tệp vừa xuất không khớp với mô hình nên chưa được lưu.",
+        "Dựng lại mô hình rồi xuất lần nữa.",
+    ),
     "NO_REGION_FOUND": ErrorText(
         "Không tìm thấy vật trong mặt nạ.",
         "Tô vùng cần giữ hoặc chọn ảnh có nền tương phản hơn.",

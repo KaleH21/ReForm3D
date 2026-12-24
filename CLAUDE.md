@@ -61,7 +61,7 @@ Chạy ở thư mục gốc. Cần Node 24, pnpm 10, Python 3.12 và uv (`python
 | `pnpm check` | Lint, kiểm kiểu, ranh giới mô-đun, test nhanh. Phải xanh trước khi báo xong |
 | `pnpm contracts` | Sinh lại kiểu TypeScript từ OpenAPI |
 | `pnpm format` | Tự sửa định dạng |
-| `pnpm test:all` | Chưa có. Thêm khi có test tích hợp đầu tiên (M1.8) và Playwright (M1.15) |
+| `pnpm test:all` | `pnpm check` và test tích hợp, gồm glTF Validator. Playwright thêm ở M1.15 |
 
 ## Cách làm một lát việc
 

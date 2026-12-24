@@ -4,42 +4,26 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from make_washer import render_washer
-from reform.geometry.extrude import extrude_regions
+from reform.geometry.material import Material
 from reform.geometry.mesh import FaceGroup, Mesh
-from reform.geometry.region import ImagePlacement, model_from_image_region, with_image_uv
 from reform.render.camera import OrthographicCamera, fit_camera
-from reform.render.raster import NO_TRIANGLE, Frame, Material, render
-from reform.vision.contour import trace_regions
-from reform.vision.mask import mask_by_contrast
+from reform.render.raster import NO_TRIANGLE, Frame, render
+from washer_model import build_washer
 
 SIZE_PX = 256
-PLACEMENT = ImagePlacement(mm_per_px=1 / 16, origin_px=(399.5, 399.5))
 Vector = tuple[float, float, float]
+Washer = tuple[Mesh, dict[FaceGroup, Material]]
 
 
 @pytest.fixture(scope="module")
-def photo() -> NDArray[np.uint8]:
-    return render_washer()
-
-
-@pytest.fixture(scope="module")
-def mesh(photo: NDArray[np.uint8]) -> Mesh:
-    regions = [
-        model_from_image_region(region, PLACEMENT)
-        for region in trace_regions(mask_by_contrast(photo))
-    ]
-    return with_image_uv(extrude_regions(regions, 3.0), PLACEMENT, (800, 800))
+def washer() -> Washer:
+    return build_washer()
 
 
 def _view(
-    mesh: Mesh, photo: NDArray[np.uint8], toward_eye: Vector, up: Vector, *, lit: bool = False
+    washer: Washer, toward_eye: Vector, up: Vector, *, lit: bool = False
 ) -> tuple[Frame, OrthographicCamera]:
-    materials = {
-        FaceGroup.FRONT: Material((0, 0, 0), photo),
-        FaceGroup.BACK: Material((0, 160, 0)),
-        FaceGroup.SIDE: Material((0, 0, 200)),
-    }
+    mesh, materials = washer
     camera = fit_camera(mesh.positions_mm, toward_eye, up, SIZE_PX)
     return render(mesh, materials, camera, lit=lit), camera
 
@@ -66,38 +50,34 @@ def _hole(frame: Frame, camera: OrthographicCamera) -> NDArray[np.bool_]:
     return hole
 
 
-def test_front_shows_marker_above_and_hole_to_the_right(
-    mesh: Mesh, photo: NDArray[np.uint8]
-) -> None:
-    frame, camera = _view(mesh, photo, (0, 0, 1), (0, 1, 0))
+def test_front_shows_marker_above_and_hole_to_the_right(washer: Washer) -> None:
+    frame, camera = _view(washer, (0, 0, 1), (0, 1, 0))
     np.testing.assert_allclose(_center_mm(_red(frame), camera), (0, 13), atol=0.1)
     np.testing.assert_allclose(_center_mm(_hole(frame, camera), camera), (4, 0), atol=0.1)
     covered_mm2 = (frame.triangle_ids != NO_TRIANGLE).sum() / camera.px_per_mm**2
     assert covered_mm2 == pytest.approx(np.pi * (20**2 - 6**2), rel=0.01)
 
 
-def test_back_mirrors_the_hole_and_hides_the_front_image(
-    mesh: Mesh, photo: NDArray[np.uint8]
-) -> None:
-    frame, camera = _view(mesh, photo, (0, 0, -1), (0, 1, 0))
+def test_back_mirrors_the_hole_and_hides_the_front_image(washer: Washer) -> None:
+    frame, camera = _view(washer, (0, 0, -1), (0, 1, 0))
     np.testing.assert_allclose(_center_mm(_hole(frame, camera), camera), (-4, 0), atol=0.1)
     seen = frame.rgb[frame.triangle_ids != NO_TRIANGLE]
     assert (seen == (0, 160, 0)).all()
 
 
-def test_edge_view_is_as_tall_as_the_thickness(mesh: Mesh, photo: NDArray[np.uint8]) -> None:
-    frame, camera = _view(mesh, photo, (0, -1, 0), (0, 0, 1))
+def test_edge_view_is_as_tall_as_the_thickness(washer: Washer) -> None:
+    mesh, _ = washer
+    frame, camera = _view(washer, (0, -1, 0), (0, 0, 1))
     rows, columns = np.nonzero(frame.triangle_ids != NO_TRIANGLE)
     assert np.ptp(rows) + 1 == pytest.approx(3 * camera.px_per_mm, abs=1)
     assert np.ptp(columns) + 1 == pytest.approx(40 * camera.px_per_mm, abs=1)
     assert (mesh.groups[frame.triangle_ids[rows, columns]] == FaceGroup.SIDE).all()
 
 
-def test_oblique_view_shows_front_marker_and_inner_wall(
-    mesh: Mesh, photo: NDArray[np.uint8]
-) -> None:
+def test_oblique_view_shows_front_marker_and_inner_wall(washer: Washer) -> None:
+    mesh, _ = washer
     toward_eye = np.array([0.0, -1.0, 1.0]) / np.sqrt(2)
-    frame, camera = _view(mesh, photo, (0, -1, 1), (0, 0, 1))
+    frame, camera = _view(washer, (0, -1, 1), (0, 0, 1))
     marker = np.array([[0.0, 13.0, 0.0]])
     expected = camera.screen_from_model(marker)[0, :2]
     rows, columns = np.nonzero(_red(frame))
@@ -110,17 +90,16 @@ def test_oblique_view_shows_front_marker_and_inner_wall(
     assert (np.cross(b - a, c - a) @ toward_eye > -1e-9).all()
 
 
-def test_group_without_a_material_is_an_error(mesh: Mesh) -> None:
+def test_group_without_a_material_is_an_error(washer: Washer) -> None:
+    mesh, _ = washer
     camera = fit_camera(mesh.positions_mm, (0, 0, 1), (0, 1, 0), 16)
     with pytest.raises(KeyError):
         render(mesh, {FaceGroup.FRONT: Material((0, 0, 0))}, camera)
 
 
-def test_lighting_darkens_slanted_faces_only_when_enabled(
-    mesh: Mesh, photo: NDArray[np.uint8]
-) -> None:
-    plain, _ = _view(mesh, photo, (0, -1, 1), (0, 0, 1))
-    lit, _ = _view(mesh, photo, (0, -1, 1), (0, 0, 1), lit=True)
+def test_lighting_darkens_slanted_faces_only_when_enabled(washer: Washer) -> None:
+    plain, _ = _view(washer, (0, -1, 1), (0, 0, 1))
+    lit, _ = _view(washer, (0, -1, 1), (0, 0, 1), lit=True)
     covered = plain.triangle_ids != NO_TRIANGLE
     assert (lit.rgb[covered] <= plain.rgb[covered]).all()
     assert lit.rgb[covered].sum() < plain.rgb[covered].sum()

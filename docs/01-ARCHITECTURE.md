@@ -77,6 +77,7 @@ ReForm-3D/
 ├─ engines/                      cad/, mvs/, motion/, blender/
 ├─ fixtures/                     script sinh mẫu và số đo chuẩn
 ├─ assets/                       rig, trang phục, font kèm giấy phép
+├─ tools/                        script cho lập trình viên, không vào bản cài
 ├─ packaging/                    launcher, bản lõi, gói bổ sung
 ├─ reports/                      bằng chứng nghiệm thu
 └─ docs/  plan/  templates/

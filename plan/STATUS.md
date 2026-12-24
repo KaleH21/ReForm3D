@@ -1,7 +1,7 @@
 # Trạng thái dự án
 
-**Hiện tại:** đã dựng khối vòng đệm có lỗ từ ảnh và vẽ được bằng CPU từ mọi góc, mới gọi được từ test. Giao diện và API chỉ có trang trạng thái kết nối. Chưa chạy ca nghiệm thu nào.
-**Việc kế tiếp:** M1.6
+**Hiện tại:** đã dựng khối vòng đệm có lỗ từ ảnh vẽ được bằng CPU từ mọi góc và xuất GLB, mới gọi được từ test. Giao diện và API chỉ có trang trạng thái kết nối. Chưa chạy ca nghiệm thu nào.
+**Việc kế tiếp:** M1.7
 
 Trạng thái công việc dùng một trong năm giá trị: chưa làm, đang làm, bị chặn, chờ kiểm tra, đạt. Kết luận của từng ca kiểm thử theo quy ước riêng trong [ma trận nghiệm thu](../docs/05-ACCEPTANCE.md).
 
@@ -16,7 +16,7 @@ Mỗi lát là một thay đổi nhỏ có test. Làm từ trên xuống. Mã vi
 | M1.3 | Đơn vị và hệ trục trong `geometry/` | Bốn điểm chuẩn đi rồi về đúng, kể cả có node cha | Đạt |
 | M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Đạt |
 | M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Đạt |
-| M1.6 | Ghi GLB và đọc lại độc lập | glTF Validator không có lỗi, kích thước đúng theo mét | Chưa làm |
+| M1.6 | Ghi GLB và đọc lại độc lập | glTF Validator không có lỗi, kích thước đúng theo mét | Đạt |
 | M1.7 | Thử sớm scan, CAD, rig, video, offline | Bốn câu hỏi ở [quyết định 0001](../docs/decisions/0001-cau-truc-va-stack.md) có câu trả lời, phiên bản được khóa | Chưa làm |
 | M1.8 | SQLite, di trú, kho tệp, API dự án | Tạo, tìm, nhân bản, xóa qua API; di trú lỗi thì chỉ đọc | Chưa làm |
 | M1.9 | Nhập ảnh, bản nháp, phiên bản | DATA-01 | Chưa làm |
@@ -49,6 +49,14 @@ Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước 
 ## Nhật ký
 
 Ghi mới nhất lên đầu. Mỗi mục gồm ngày, lát việc, thay đổi, lệnh và kết quả, vấn đề còn mở. Không xóa lần thất bại.
+
+**2026-12-24 • M1.6 đạt.** `exchange/glb.py` ghi GLB tự chứa bằng pygltflib; `quality/glb_readback.py` đọc lại bằng Trimesh và so với mô hình trước khi cho công bố. `Material` chuyển sang `geometry/material.py` để vẽ và xuất dùng chung.
+
+- glTF Validator 2.0.0-dev.3.10: 0 lỗi, 0 cảnh báo, một ghi chú `IMAGE_NPOT_DIMENSIONS` (ảnh 800 × 800, hợp lệ trong glTF 2.0).
+- Trimesh đọc lại: 0,040 × 0,003 × 0,040 m, đổi dày 6 mm thành 0,006 m; khối kín sau khi gộp đỉnh; dấu màu đúng chỗ khi tra UV.
+- Bên đọc từ chối tệp sai kích thước, lật trục, thiếu tam giác, thiếu ảnh, hỏng hoặc trỏ ra tệp ngoài.
+- `pnpm check` xanh, 63 test server và 2 test web; `pnpm test:integration` xanh, 1 test.
+- Chưa làm: skin, morph, clip (M1.7 và 07). GLB không ghi pháp tuyến nên mặt cong nhìn theo từng phẳng nhỏ.
 
 **2026-12-24 • M1.5 đạt.** `render/camera.py` và `render/raster.py`: chiếu trực giao, z-buffer, bộ đệm ID tam giác, màu mặt trước lấy từ ảnh qua UV, chế độ màu phẳng và có sáng. `Mesh` có thêm nhóm mặt trước, sau, bên.
 
