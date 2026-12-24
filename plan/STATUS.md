@@ -1,7 +1,7 @@
 # Trạng thái dự án
 
-**Hiện tại:** đã dựng được khối vòng đệm có lỗ từ ảnh, mới gọi được từ test. Giao diện và API chỉ có trang trạng thái kết nối. Chưa chạy ca nghiệm thu nào.
-**Việc kế tiếp:** M1.5
+**Hiện tại:** đã dựng khối vòng đệm có lỗ từ ảnh và vẽ được bằng CPU từ mọi góc, mới gọi được từ test. Giao diện và API chỉ có trang trạng thái kết nối. Chưa chạy ca nghiệm thu nào.
+**Việc kế tiếp:** M1.6
 
 Trạng thái công việc dùng một trong năm giá trị: chưa làm, đang làm, bị chặn, chờ kiểm tra, đạt. Kết luận của từng ca kiểm thử theo quy ước riêng trong [ma trận nghiệm thu](../docs/05-ACCEPTANCE.md).
 
@@ -15,7 +15,7 @@ Mỗi lát là một thay đổi nhỏ có test. Làm từ trên xuống. Mã vi
 | M1.2 | Script sinh ảnh vòng 40 mm, lỗ 12 mm lệch 4 mm, có dấu màu; số đo chuẩn để riêng | Chạy hai lần cho cùng hash | Đạt |
 | M1.3 | Đơn vị và hệ trục trong `geometry/` | Bốn điểm chuẩn đi rồi về đúng, kể cả có node cha | Đạt |
 | M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Đạt |
-| M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Chưa làm |
+| M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Đạt |
 | M1.6 | Ghi GLB và đọc lại độc lập | glTF Validator không có lỗi, kích thước đúng theo mét | Chưa làm |
 | M1.7 | Thử sớm scan, CAD, rig, video, offline | Bốn câu hỏi ở [quyết định 0001](../docs/decisions/0001-cau-truc-va-stack.md) có câu trả lời, phiên bản được khóa | Chưa làm |
 | M1.8 | SQLite, di trú, kho tệp, API dự án | Tạo, tìm, nhân bản, xóa qua API; di trú lỗi thì chỉ đọc | Chưa làm |
@@ -49,6 +49,15 @@ Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước 
 ## Nhật ký
 
 Ghi mới nhất lên đầu. Mỗi mục gồm ngày, lát việc, thay đổi, lệnh và kết quả, vấn đề còn mở. Không xóa lần thất bại.
+
+**2026-12-24 • M1.5 đạt.** `render/camera.py` và `render/raster.py`: chiếu trực giao, z-buffer, bộ đệm ID tam giác, màu mặt trước lấy từ ảnh qua UV, chế độ màu phẳng và có sáng. `Mesh` có thêm nhóm mặt trước, sau, bên.
+
+- Bốn góc trước, sau, xiên, cạnh: đúng vị trí dấu màu và lỗ trong 0,1 mm; đã xem ảnh bằng mắt.
+- Thời gian trung vị, chỉ NumPy, máy 8 luồng logic, 11,7 GB RAM. Vòng đệm: 21–73 ms ở 256 px, 45–251 ms ở 512 px, 144–909 ms ở 1024 px. Khối cầu ở 512 px: 185 ms với 20 nghìn tam giác, 598 ms với 201 nghìn. Đỉnh bộ nhớ NumPy 29 MB ở 512 px.
+- Kết luận: chưa cần Numba. Vẽ 256 px khi kéo, 512 px khi dừng.
+- `pnpm check` xanh, 53 test server và 2 test web.
+- Chưa làm: chiếu phối cảnh, cắt mặt gần, khử răng cưa, morph và skin.
+- Còn mở: thành bên có sọc sáng tối vì đường viền dò từ mask còn gợn bậc thang. Làm mượt viền ở kế hoạch 04.
 
 **2026-12-24 • M1.4 đạt.** Ảnh → mask (Otsu) → đường viền → khối đùn: `vision/mask.py`, `vision/contour.py`, `geometry/region.py`, `geometry/extrude.py`. Thêm OpenCV, Shapely và danh mục `contracts/errors.py`.
 

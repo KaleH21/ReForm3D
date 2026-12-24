@@ -51,7 +51,7 @@ Phiên bản là bản mới nhất trên PyPI và npm ngày 2026-12-24. Đã đ
 ## Bước 01 phải trả lời
 
 1. Bộ lõi cài cùng nhau trên máy sạch và chạy được vòng đệm hay không.
-2. Rasterizer NumPy vẽ 512 px mất bao lâu, có cần Numba không.
+2. ~~Rasterizer NumPy vẽ 512 px mất bao lâu, có cần Numba không.~~ Đã trả lời ở M1.5: 45–251 ms cho vòng đệm, chưa cần Numba.
 3. pygltflib ghi và đọc lại được skin hay không.
 4. Có bước làm dày nào chạy được bằng CPU và được phép phân phối hay không.
 

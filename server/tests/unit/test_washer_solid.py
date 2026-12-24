@@ -12,7 +12,7 @@ from test_extrude import assert_closed, euler_characteristic, signed_volume_mm3
 from make_washer import make_washer
 from reform.geometry.extrude import extrude_regions
 from reform.geometry.mesh import Mesh
-from reform.geometry.region import Region, model_from_image_region
+from reform.geometry.region import ImagePlacement, Region, model_from_image_region
 from reform.vision.contour import trace_regions
 from reform.vision.mask import mask_by_contrast
 
@@ -32,7 +32,8 @@ def region(fixture_dir: Path) -> Region:
     low, high = region_px.outer.min(axis=0), region_px.outer.max(axis=0)
     center = (low + high) / 2
     return model_from_image_region(
-        region_px, params["outerDiameterMm"] / (high[0] - low[0]), (center[0], center[1])
+        region_px,
+        ImagePlacement(params["outerDiameterMm"] / (high[0] - low[0]), (center[0], center[1])),
     )
 
 

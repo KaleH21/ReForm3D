@@ -65,7 +65,7 @@ layers = [
   "(storage)",
   "(worker)",
   "(kinds)",
-  "(engines) | (exchange) | (quality) | (render) | vision",
+  "(engines) | (exchange) | (quality) | render | vision",
   "geometry",
   "contracts",
 ]

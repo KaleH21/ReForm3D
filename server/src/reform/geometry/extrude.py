@@ -15,7 +15,7 @@ from shapely import (
 from shapely.validation import explain_validity
 
 from reform.contracts.errors import ReformError
-from reform.geometry.mesh import Mesh
+from reform.geometry.mesh import FaceGroup, Mesh
 from reform.geometry.region import Region
 
 
@@ -29,13 +29,15 @@ def extrude_regions(regions: Sequence[Region], thickness_mm: float) -> Mesh:
 
     positions: list[NDArray[np.float64]] = []
     triangles: list[NDArray[np.uint32]] = []
+    groups: list[NDArray[np.uint8]] = []
     vertex_count = 0
     for region in regions:
         solid = _extrude_region(region, thickness_mm)
         positions.append(solid.positions_mm)
         triangles.append(solid.triangles + np.uint32(vertex_count))
+        groups.append(solid.groups)
         vertex_count += len(solid.positions_mm)
-    return Mesh(np.concatenate(positions), np.concatenate(triangles))
+    return Mesh(np.concatenate(positions), np.concatenate(triangles), np.concatenate(groups))
 
 
 def _reject_crossing_outlines(regions: Sequence[Region]) -> None:
@@ -77,6 +79,10 @@ def _extrude_region(region: Region, thickness_mm: float) -> Mesh:
             ]
         ),
         triangles=np.concatenate([front, back, walls]).astype(np.uint32),
+        groups=np.repeat(
+            np.array([FaceGroup.FRONT, FaceGroup.BACK, FaceGroup.SIDE], dtype=np.uint8),
+            [len(front), len(back), len(walls)],
+        ),
     )
 
 
