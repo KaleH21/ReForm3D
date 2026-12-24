@@ -1,7 +1,7 @@
 # Trạng thái dự án
 
-**Hiện tại:** có khung mã với một endpoint `/api/v1/health` và một trang hiện trạng thái kết nối. Chưa có chức năng dựng, chưa chạy ca nghiệm thu nào.
-**Việc kế tiếp:** M1.4
+**Hiện tại:** đã dựng được khối vòng đệm có lỗ từ ảnh, mới gọi được từ test. Giao diện và API chỉ có trang trạng thái kết nối. Chưa chạy ca nghiệm thu nào.
+**Việc kế tiếp:** M1.5
 
 Trạng thái công việc dùng một trong năm giá trị: chưa làm, đang làm, bị chặn, chờ kiểm tra, đạt. Kết luận của từng ca kiểm thử theo quy ước riêng trong [ma trận nghiệm thu](../docs/05-ACCEPTANCE.md).
 
@@ -14,7 +14,7 @@ Mỗi lát là một thay đổi nhỏ có test. Làm từ trên xuống. Mã vi
 | M1.1 | Khung repo: git, `.gitignore`, uv, pnpm, lệnh chung, `import-linter` | `pnpm check` xanh; một import sai ranh giới làm nó đỏ | Đạt |
 | M1.2 | Script sinh ảnh vòng 40 mm, lỗ 12 mm lệch 4 mm, có dấu màu; số đo chuẩn để riêng | Chạy hai lần cho cùng hash | Đạt |
 | M1.3 | Đơn vị và hệ trục trong `geometry/` | Bốn điểm chuẩn đi rồi về đúng, kể cả có node cha | Đạt |
-| M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Chưa làm |
+| M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Đạt |
 | M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Chưa làm |
 | M1.6 | Ghi GLB và đọc lại độc lập | glTF Validator không có lỗi, kích thước đúng theo mét | Chưa làm |
 | M1.7 | Thử sớm scan, CAD, rig, video, offline | Bốn câu hỏi ở [quyết định 0001](../docs/decisions/0001-cau-truc-va-stack.md) có câu trả lời, phiên bản được khóa | Chưa làm |
@@ -49,6 +49,15 @@ Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước 
 ## Nhật ký
 
 Ghi mới nhất lên đầu. Mỗi mục gồm ngày, lát việc, thay đổi, lệnh và kết quả, vấn đề còn mở. Không xóa lần thất bại.
+
+**2026-12-24 • M1.4 đạt.** Ảnh → mask (Otsu) → đường viền → khối đùn: `vision/mask.py`, `vision/contour.py`, `geometry/region.py`, `geometry/extrude.py`. Thêm OpenCV, Shapely và danh mục `contracts/errors.py`.
+
+- Vòng đệm: lỗ đo 12,00 mm, tâm (4,00; 0,00), đường kính lỗ tính theo diện tích 11,994 mm. Khối kín, đặc trưng Euler bằng 0. 2416 tam giác, khoảng 0,3 giây. `pnpm check` xanh, 40 test server và 2 test web.
+- `findContours` đi qua tâm pixel nên hụt nửa pixel mỗi phía; đã bù khi dò viền.
+- Lỗi tìm thấy khi làm: nét dày 1 pixel từng thành tam giác sai mà không báo. Nay so diện tích với số pixel và báo `REGION_TOO_THIN`.
+- Lỗi thứ hai: earcut làm khối hở khi các lỗ thẳng hàng, như hàng chân PCB. Đã thay bằng Delaunay có ràng buộc, xem quyết định 0001.
+- 300 ảnh hình ngẫu nhiên: 284 ảnh dò đúng số vùng, sai số tổng diện tích tối đa 1,5%; 16 ảnh bị từ chối.
+- Chưa làm: UV và màu mặt trước (cần cho M1.5), chọn vùng cần giữ, bo cạnh.
 
 **2026-12-24 • M1.3 đạt.** `reform/geometry/axes.py` đổi điểm, hướng và ma trận node giữa hệ mô hình (mm, Z lên) và glTF (m, Y lên). `geometry` đã được bỏ ngoặc trong `importlinter`.
 

@@ -26,7 +26,7 @@ Phiên bản là bản mới nhất trên PyPI và npm ngày 2026-12-24. Đã đ
 | Python | 3.12, quản lý bằng uv 0.14.0 | PSF; MIT hoặc Apache-2.0 |
 | API | FastAPI 0.168.4, Uvicorn 0.58.0, Pydantic 2.14.4 | MIT, BSD-3, MIT |
 | Ảnh | opencv-python-headless 5.1.0.95, Pillow 13.0.0 | Apache-2.0, MIT-CMU |
-| Hình học | NumPy 2.5.5, Shapely 2.2.0, mapbox-earcut 2.1.0 | BSD-3 và phụ, BSD-3, cần xác minh |
+| Hình học | NumPy 2.5.5, Shapely 2.2.0 | BSD-3 và phụ, BSD-3 |
 | Ghi GLB | pygltflib 1.16.5 | Cần xác minh |
 | Đọc lại lưới tĩnh | Trimesh 5.2.6 | MIT |
 | Rasterizer | NumPy trước; Numba 0.68.1 nếu đo thấy chậm | BSD |
@@ -41,6 +41,7 @@ Phiên bản là bản mới nhất trên PyPI và npm ngày 2026-12-24. Đã đ
 
 ## Điều đã biết cần xử lý
 
+- Đã bỏ `mapbox-earcut` ở M1.4: nó làm khối hở khi các lỗ thẳng hàng (4 trong 16 lưới lỗ thử). Thay bằng `constrained_delaunay_triangles` của Shapely, không hỏng ca nào trong 316 ca, chậm hơn khoảng 10 lần ở 28 nghìn đỉnh.
 - `openapi-typescript` 7.13.0 cần TypeScript 5, còn `web` dùng TypeScript 7. Công cụ sinh kiểu nằm ở `package.json` gốc với TypeScript 5; `web` có bản riêng. Hai bên chung một pnpm workspace.
 - `mediapipe` phụ thuộc `opencv-contrib-python`, trùng mô-đun `cv2` với `opencv-python-headless`. Phải tách môi trường.
 - `cadquery` 2.8.0 yêu cầu `cadquery-ocp` dưới 8.0 trong khi bản mới nhất là 8.0.1. Không ép phiên bản OCP; kiểm tra bản 7.9 có wheel cho Python 3.12.

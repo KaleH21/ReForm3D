@@ -102,7 +102,7 @@ flowchart TD
   quality --> geometry
   engines --> contracts
   geometry --> contracts
-  vision --> contracts
+  vision --> geometry
 ```
 
 Năm quy tắc này được `import-linter` kiểm trong `pnpm check`:
