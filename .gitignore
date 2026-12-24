@@ -23,3 +23,6 @@ web/playwright-report/
 .env*
 .claude/settings.local.json
 fixtures/out/
+
+# Công cụ và mô hình tải về cho gói nâng cao
+engines/*/vendor/

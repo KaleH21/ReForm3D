@@ -1,0 +1,9 @@
+[project]
+name = "reform-engine-mvs"
+version = "0.1.0"
+description = "Gói quét nhiều góc"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pycolmap==4.2.1", "numpy==2.5.5", "opencv-python-headless==5.1.0.95"]
+
+[tool.uv]
+package = false

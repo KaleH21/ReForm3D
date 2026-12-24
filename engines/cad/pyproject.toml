@@ -1,0 +1,9 @@
+[project]
+name = "reform-engine-cad"
+version = "0.1.0"
+description = "Gói CAD: STEP và DXF"
+requires-python = ">=3.12,<3.13"
+dependencies = ["cadquery==2.8.0", "ezdxf==1.4.5"]
+
+[tool.uv]
+package = false
