@@ -1,21 +1,25 @@
 """Phép thử gói chuyển động: giải mã video tốc độ khung thay đổi và tìm mốc cơ thể trên CPU.
 
-Clip là hình người vẽ tổng hợp đang giơ một tay, nên không dùng ảnh người thật.
+Clip là hình người vẽ tổng hợp đang giơ một tay, nên không dùng ảnh người thật. Mô hình của
+MediaPipe được chạy bằng OpenCV vì thư viện MediaPipe gửi nhật ký về Google và không tắt được.
 In một dòng JSON. Mã thoát 0 khi thời gian khung, bên trái/phải và vị trí cổ tay đều khớp.
 """
 
 import json
 import sys
 import tempfile
+import time
+import zipfile
 from fractions import Fraction
 from pathlib import Path
 
 import av
 import cv2
-import mediapipe as mp
 import numpy as np
 
 WIDTH, HEIGHT = 480, 640
+PERSON_BOX = (-80, 20, 640)  # x, y, cạnh hình vuông: vùng người dùng khoanh
+MODEL_INPUT_PX = 256
 MODEL = Path(__file__).parent / "vendor" / "pose_landmarker_lite.task"
 # Bước thời gian không đều để lộ mã giả định tốc độ khung cố định.
 TIMES_MS = np.cumsum([0, *([40, 40, 80, 33, 60] * 4)])
@@ -36,11 +40,15 @@ def left_wrist_at(progress: float) -> tuple[np.ndarray, np.ndarray]:
 
 def _limb(image: np.ndarray, start, end, width: int, color) -> None:
     """Đoạn tròn đầu, tối dần ra mép cho có khối."""
-    a, b = (tuple(int(round(v)) for v in point) for point in (start, end))
+    a, b = (tuple(round(v) for v in point) for point in (start, end))
     for step in range(5):
         shade = 0.65 + 0.35 * step / 4
         cv2.line(
-            image, a, b, tuple(int(c * shade) for c in color), int(width * (1 - step * 0.17)),
+            image,
+            a,
+            b,
+            tuple(int(c * shade) for c in color),
+            int(width * (1 - step * 0.17)),
             cv2.LINE_AA,
         )
 
@@ -78,7 +86,7 @@ def write_clip(path: Path) -> None:
     with av.open(str(path), "w") as container:
         stream = container.add_stream("mpeg4", rate=30)
         stream.width, stream.height, stream.pix_fmt = WIDTH, HEIGHT, "yuv420p"
-        stream.bit_rate = 4_000_000
+        stream.codec_context.bit_rate = 4_000_000
         stream.codec_context.time_base = Fraction(1, 1000)
         for index, time_ms in enumerate(TIMES_MS):
             frame = av.VideoFrame.from_ndarray(
@@ -98,22 +106,25 @@ def read_clip(path: Path) -> list[tuple[float, np.ndarray]]:
 
 
 def find_landmarks(frames: list[tuple[float, np.ndarray]]) -> list[np.ndarray | None]:
-    vision = mp.tasks.vision
-    options = vision.PoseLandmarkerOptions(
-        base_options=mp.tasks.BaseOptions(
-            model_asset_buffer=MODEL.read_bytes(),
-            delegate=mp.tasks.BaseOptions.Delegate.CPU,
-        ),
-        running_mode=vision.RunningMode.VIDEO,
-    )
+    """Mốc (33, 2) theo pixel ảnh, hoặc None khi mô hình không chắc có người."""
+    cv2.setNumThreads(2)
+    with zipfile.ZipFile(MODEL) as bundle:
+        content = np.frombuffer(bundle.read("pose_landmarks_detector.tflite"), np.uint8)
+    network = cv2.dnn.readNetFromTFLite(content)
+    left, top, side = PERSON_BOX
+    scale = MODEL_INPUT_PX / side
+    crop_from_image = np.array([[scale, 0, -left * scale], [0, scale, -top * scale]])
+
     found: list[np.ndarray | None] = []
-    with vision.PoseLandmarker.create_from_options(options) as landmarker:
-        for time_ms, pixels in frames:
-            image = mp.Image(image_format=mp.ImageFormat.SRGB, data=pixels)
-            poses = landmarker.detect_for_video(image, int(round(time_ms))).pose_landmarks
-            found.append(
-                np.array([[p.x * WIDTH, p.y * HEIGHT] for p in poses[0]]) if poses else None
-            )
+    for _, pixels in frames:
+        crop = cv2.warpAffine(
+            pixels, crop_from_image, (MODEL_INPUT_PX, MODEL_INPUT_PX), flags=cv2.INTER_AREA
+        )
+        network.setInput(crop.astype(np.float32).transpose(2, 0, 1)[None] / 255)
+        landmarks, presence = network.forward(["Identity", "Identity_1"])
+        # 39 mốc x 5 giá trị (x, y, z, thấy rõ, có mặt); 33 mốc đầu là cơ thể.
+        points = landmarks.reshape(39, 5)[:33, :2] / scale + (left, top)
+        found.append(points if presence.item() > 0.5 else None)
     return found
 
 
@@ -127,7 +138,9 @@ def main() -> int:
         if len(frames) == len(TIMES_MS)
         else None
     )
+    started = time.perf_counter()
     poses = find_landmarks(frames)
+    seconds = time.perf_counter() - started
     errors, sides_ok = [], True
     for index, pose in enumerate(poses):
         if pose is None:
@@ -144,6 +157,7 @@ def main() -> int:
         "sidesCorrect": sides_ok and detected > 0,
         "wristMedianErrorPx": median_error,
         "wristMaxErrorPx": max(errors, default=None),
+        "msPerFrame": round(1000 * seconds / len(frames)),
     }
     print(json.dumps(report))
     ok = (

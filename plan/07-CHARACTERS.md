@@ -12,7 +12,7 @@
 
 1. Cho chọn nhân vật minh họa, avatar người thật hoặc mẫu có sẵn. Với ảnh/video người thật, xác nhận quyền và giải thích lưu cục bộ trước khi xử lý. Dùng ảnh người trưởng thành có đồng ý hoặc mẫu tổng hợp để kiểm thử.
 2. Nhận ảnh trước, nghiêng, sau, cận mặt, trang phục, sheet nhiều ô và tư thế A/T. Cho cắt ô, đánh dấu trái/phải theo nhân vật, đường đất, đỉnh đầu, chiều cao, hướng camera. Xử lý khác tư thế bằng phép đặt pose riêng cho từng ảnh. Không ép nhiều hướng mâu thuẫn thành một dáng.
-3. Gợi ý mốc bằng MediaPipe CPU khi có gói. Với điểm thiếu hoặc độ tin cậy thấp, hiển thị nét đứt và cho gắn tay. Có lựa chọn bỏ qua mốc bị che. Lưu nguồn, độ tin cậy và cờ người dùng khóa. Không dùng chỉ số tin cậy để khẳng định danh tính hoặc số đo thật.
+3. Gợi ý mốc bằng mô hình cơ thể chạy CPU khi có gói motion. Với điểm thiếu hoặc độ tin cậy thấp, hiển thị nét đứt và cho gắn tay. Có lựa chọn bỏ qua mốc bị che. Lưu nguồn, độ tin cậy và cờ người dùng khóa. Không dùng chỉ số tin cậy để khẳng định danh tính hoặc số đo thật.
 4. Khớp thô vị trí, tỷ lệ và góc nhìn trước. Sau đó chỉnh tỷ lệ đầu/thân, vai, hông, đoạn tay chân và đường viền. Tối ưu sai lệch hình chiếu mốc có trọng số và silhouette trên ảnh dựng với giới hạn hợp lý cho từng mẫu. Giữ chiều dài xương nhất quán qua các pose. Người dùng có thể khóa tham số và trả về bản gốc.
 5. Điều chỉnh mặt bằng morph có sẵn cho hàm, mắt, mũi và miệng. Cho chọn màu, tóc, trang phục thủ công. Chiếu texture từ vùng nhìn được, tránh bóng đổ và phần mắt đã có mesh riêng. Gắn nhãn vùng tóc, sau đầu và lưng ước lượng. Không suy luận thuộc tính nhạy cảm.
 6. Tạo bảng so ảnh trước/xiên và kết quả, hiển thị vị trí khớp, vùng sai khác, chiều cao và phần chưa kiểm chứng. Lưu recipe gồm mẫu, mốc, camera, tham số, chỉnh tay và thứ tự thay đồ.
@@ -32,7 +32,7 @@ Cho xem số tam giác, vật liệu, xương và dung lượng texture. Thử n
 
 ## 07.5 • Nghiệm thu
 
-- C1. Tắt Blender, MediaPipe và WebGL. Đặt mốc bằng tay, thay tỷ lệ đầu và tay, mở lại dự án. Đo chiều dài đoạn tay thay đổi và bàn tay vẫn bám xương.
+- C1. Tắt Blender, gói motion và WebGL. Đặt mốc bằng tay, thay tỷ lệ đầu và tay, mở lại dự án. Đo chiều dài đoạn tay thay đổi và bàn tay vẫn bám xương.
 - C2. Nhập sheet chibi có đầu lớn và mốc nhận sai. Sửa tay, khóa đầu, chạy khớp lại. Tỷ lệ đã khóa không đổi.
 - C3. Gập khuỷu 90°, nâng vai, gập gối, ngồi thấp. So clip qua ít nhất đầu, giữa và cuối. Không đứt chi, đảo tay trái/phải hoặc kéo vùng thân bất thường. Đánh giá thủ công xuyên áo và tiếp xúc chân.
 - C4. Đọc GLB ở trình xem độc lập, xác minh skin, pose nghỉ, ba clip và morph khác 0 làm thay đổi tọa độ đỉnh. Vợt đi theo tay. Tên xương và clip không trùng mơ hồ.

@@ -71,7 +71,11 @@ def cameras(count: int) -> list[Camera]:
         angle = 2 * np.pi * i / count
         elevation = np.radians(32 if i % 2 else 52)
         direction = np.array(
-            [np.cos(angle) * np.cos(elevation), np.sin(angle) * np.cos(elevation), np.sin(elevation)]
+            [
+                np.cos(angle) * np.cos(elevation),
+                np.sin(angle) * np.cos(elevation),
+                np.sin(elevation),
+            ]
         )
         result.append(_look_at(direction * 190.0, np.array([0.0, 0.0, 10.0])))
     return result

@@ -9,7 +9,7 @@
     "setup": "pnpm install && python -m uv sync --directory server",
     "dev": "concurrently -k -n api,web \"python -m uv run --directory server uvicorn reform.main:app --host 127.0.0.1 --port 8273 --reload\" \"pnpm --dir web dev\"",
     "check": "concurrently -g \"pnpm:check:*\"",
-    "check:py-lint": "python -m uv run --no-sync --directory server ruff check --config pyproject.toml . ../fixtures && python -m uv run --no-sync --directory server ruff format --config pyproject.toml --check . ../fixtures",
+    "check:py-lint": "python -m uv run --no-sync --directory server ruff check --config pyproject.toml . ../fixtures ../engines ../tools && python -m uv run --no-sync --directory server ruff format --config pyproject.toml --check . ../fixtures ../engines ../tools",
     "check:py-types": "python -m uv run --no-sync --directory server mypy",
     "check:py-boundaries": "python -m uv run --no-sync --directory server lint-imports",
     "check:py-tests": "python -m uv run --no-sync --directory server pytest -q tests/unit",
@@ -19,10 +19,13 @@
     "check:contracts": "pnpm openapi && pnpm types --check",
     "test:integration": "python -m uv run --no-sync --directory server pytest -q tests/integration",
     "test:all": "pnpm check && pnpm test:integration",
+    "probe:cad": "python -m uv run --no-sync --project server python tools/run_offline.py engines/cad/.venv/Scripts/python.exe engines/cad/probe.py",
+    "probe:mvs": "python -m uv run --no-sync --project server python tools/run_offline.py engines/mvs/.venv/Scripts/python.exe engines/mvs/probe.py",
+    "probe:motion": "python -m uv run --no-sync --project server python tools/run_offline.py engines/motion/.venv/Scripts/python.exe engines/motion/probe.py",
     "contracts": "pnpm openapi && pnpm types",
     "openapi": "python -m uv run --no-sync --directory server python scripts/export_openapi.py build/openapi.json",
     "types": "openapi-typescript server/build/openapi.json -o web/src/shared/api/schema.d.ts",
-    "format": "python -m uv run --no-sync --directory server ruff format --config pyproject.toml . ../fixtures && pnpm --dir web format"
+    "format": "python -m uv run --no-sync --directory server ruff format --config pyproject.toml . ../fixtures ../engines ../tools && pnpm --dir web format"
   },
   "devDependencies": {
     "concurrently": "10.1.0",

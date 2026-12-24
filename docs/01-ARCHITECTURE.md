@@ -171,7 +171,7 @@ Mỗi gói trong `engines/` có `pyproject.toml`, khóa phiên bản và môi tr
 3. Kiểm tra `result.json` theo schema như mọi dữ liệu không tin cậy.
 4. Đổi lỗi của công cụ thành mã lỗi của ReForm.
 
-MediaPipe phải nằm ở `engines/motion/` vì nó cài `opencv-contrib-python`, trùng mô-đun `cv2` với bản headless của lõi.
+Không cài thư viện MediaPipe: bản 1.5.0 tự gửi nhật ký về Google và không có cách tắt. `engines/motion/` chỉ dùng tệp mô hình của nó, chạy bằng OpenCV.
 
 ## Trình xem CPU
 

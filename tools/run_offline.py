@@ -12,11 +12,12 @@ import json
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import psutil
 
 BOOTSTRAP = """
-import ipaddress, runpy, sys
+import ipaddress, os, runpy, sys
 def guard(event, args):
     if event == "socket.getaddrinfo" and args[0] not in (None, "", "localhost", "127.0.0.1", "::1"):
         raise OSError(f"offline: lookup {args[0]}")
@@ -25,6 +26,7 @@ def guard(event, args):
             raise OSError(f"offline: connect {args[1][0]}")
 sys.addaudithook(guard)
 sys.argv = sys.argv[1:]
+sys.path[0] = os.path.dirname(os.path.abspath(sys.argv[0]))
 runpy.run_path(sys.argv[0], run_name="__main__")
 """
 
@@ -45,7 +47,7 @@ def external_peers(root: psutil.Process) -> set[str]:
 
 
 def main() -> int:
-    child = subprocess.Popen([sys.argv[1], "-c", BOOTSTRAP, *sys.argv[2:]])
+    child = subprocess.Popen([str(Path(sys.argv[1]).resolve()), "-c", BOOTSTRAP, *sys.argv[2:]])
     root = psutil.Process(child.pid)
     peers: set[str] = set()
     peak_bytes = 0
