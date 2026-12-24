@@ -1,0 +1,61 @@
+# Trạng thái dự án
+
+**Hiện tại:** có khung mã với một endpoint `/api/v1/health` và một trang hiện trạng thái kết nối. Chưa có chức năng dựng, chưa chạy ca nghiệm thu nào.
+**Việc kế tiếp:** M1.2
+
+Trạng thái công việc dùng một trong năm giá trị: chưa làm, đang làm, bị chặn, chờ kiểm tra, đạt. Kết luận của từng ca kiểm thử theo quy ước riêng trong [ma trận nghiệm thu](../docs/05-ACCEPTANCE.md).
+
+## Lát việc của M1
+
+Mỗi lát là một thay đổi nhỏ có test. Làm từ trên xuống. Mã viết ở bước 01 nằm ngay tại vị trí thật trong `server/`, không viết bản thử rồi bỏ.
+
+| Lát | Kết quả | Xong khi | Trạng thái |
+|---|---|---|---|
+| M1.1 | Khung repo: git, `.gitignore`, uv, pnpm, lệnh chung, `import-linter` | `pnpm check` xanh; một import sai ranh giới làm nó đỏ | Đạt |
+| M1.2 | Script sinh ảnh vòng 40 mm, lỗ 12 mm lệch 4 mm, có dấu màu; số đo chuẩn để riêng | Chạy hai lần cho cùng hash | Chưa làm |
+| M1.3 | Đơn vị và hệ trục trong `geometry/` | Bốn điểm chuẩn đi rồi về đúng, kể cả có node cha | Chưa làm |
+| M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Chưa làm |
+| M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Chưa làm |
+| M1.6 | Ghi GLB và đọc lại độc lập | glTF Validator không có lỗi, kích thước đúng theo mét | Chưa làm |
+| M1.7 | Thử sớm scan, CAD, rig, video, offline | Bốn câu hỏi ở [quyết định 0001](../docs/decisions/0001-cau-truc-va-stack.md) có câu trả lời, phiên bản được khóa | Chưa làm |
+| M1.8 | SQLite, di trú, kho tệp, API dự án | Tạo, tìm, nhân bản, xóa qua API; di trú lỗi thì chỉ đọc | Chưa làm |
+| M1.9 | Nhập ảnh, bản nháp, phiên bản | DATA-01 | Chưa làm |
+| M1.10 | Worker nặng, SSE, hủy, chống trùng | DATA-02 | Chưa làm |
+| M1.11 | Phục hồi sau khi tắt đột ngột | DATA-03 | Chưa làm |
+| M1.12 | Worker tương tác và API xem thử | DATA-04 | Chưa làm |
+| M1.13 | Web: biến CSS theo [thiết kế UI](../docs/07-UI_UX_DESIGNE.md), thư viện dự án, chọn loại, nhập ảnh | Tạo dự án, nhập nhiều ảnh, tải lại trang vẫn còn | Chưa làm |
+| M1.14 | Web: mask, contour, đo, undo, tự lưu | UX-01 | Chưa làm |
+| M1.15 | Web: dựng, xem CPU, xuất, mở lại | CORE-02; luồng vòng đệm qua Playwright khi tắt WebGL và chặn mạng | Chưa làm |
+
+Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước các mốc sau vì kết quả M1 sẽ làm chúng thay đổi.
+
+## Tổng quan theo kế hoạch
+
+| Mã | Phạm vi | Trạng thái | Bằng chứng cần có |
+|---|---|---|---|
+| 01 | Khả thi | Đang làm | M1.1–M1.7 |
+| 02 | Nền tảng | Chưa làm | M1.8–M1.12 |
+| 03 | Studio | Chưa làm | M1.13–M1.15, UX-02 |
+| 04 | Đồ vật | Chưa làm | O1–O4; O5 làm cùng 08 |
+| 05 | Sản phẩm | Chưa làm | P1–P4 |
+| 06 | Điện tử | Chưa làm | E1–E6 |
+| 07 | Nhân vật | Chưa làm | C1–C5 |
+| 08 | Quét | Chưa làm | O5, MV1–MV3 |
+| 09 | Gói nâng cao | Chưa làm | CAD, rig và video |
+| 10 | Kiểm định và xuất | Chưa làm | Báo cáo số đo, tệp đọc lại |
+| 11 | Kiểm thử hệ thống | Chưa làm | Ma trận và hiệu năng |
+| 12 | Bàn giao | Chưa làm | Diễn tập máy sạch |
+
+## Nhật ký
+
+Ghi mới nhất lên đầu. Mỗi mục gồm ngày, lát việc, thay đổi, lệnh và kết quả, vấn đề còn mở. Không xóa lần thất bại.
+
+**2026-12-24 • M1.1 đạt.** Chủ dự án duyệt quyết định 0001. Dựng khung repo.
+
+- `pnpm check`: 8 nhóm kiểm tra xanh, khoảng 22 giây; 2 test server, 2 test web.
+- Năm vi phạm cố ý đều làm kiểm tra đỏ: `contracts` import `api`, `api` import `numpy`, `api` chạm `numpy` qua `geometry`, mô-đun chưa khai báo, kiểu TypeScript cũ hơn OpenAPI.
+- `pnpm dev`: mở bằng Chromium thấy "Đã kết nối. Phiên bản 0.1.0."; cả hai cổng chỉ nghe trên 127.0.0.1.
+- Đã gặp: tên hợp đồng tiếng Việt làm `lint-imports` hỏng trên console cp1252, nên đổi sang tiếng Anh. Cổng 5173 trùng dự án khác, nên dùng 5273 và 8273.
+- Còn mở: dừng `pnpm dev` bằng cách giết tiến trình ngoài cùng để lại uvicorn mồ côi trên Windows. Chưa thử Ctrl+C. Xử lý triệt để bằng Job Object ở M1.10–M1.11.
+
+**2026-12-24 • Tài liệu.** Thêm CLAUDE.md, yêu cầu, quy ước code và quyết định 0001. Viết lại kiến trúc và hợp đồng. Đọc metadata thư viện trên PyPI và npm; chưa cài gói nào.

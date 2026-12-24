@@ -1,0 +1,24 @@
+# Phụ thuộc và kết quả build
+node_modules/
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+server/build/
+
+# Cache công cụ
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+*.tsbuildinfo
+web/test-results/
+web/playwright-report/
+.playwright-mcp/
+
+# Dữ liệu chạy và bí mật
+*.db
+*.db-*
+*.log
+.env*
+.claude/settings.local.json

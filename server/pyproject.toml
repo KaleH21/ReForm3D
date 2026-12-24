@@ -1,0 +1,68 @@
+[project]
+name = "reform"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi==0.168.4", "pydantic==2.14.4", "uvicorn==0.58.0"]
+
+[dependency-groups]
+dev = [
+  "httpx2",
+  "import-linter==2.18",
+  "mypy==2.5.0",
+  "pytest==9.2.0",
+  "ruff==0.17.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reform"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF", "PTH", "T20"]
+# Tiếng Việt trong chuỗi và chú thích dùng ký tự mà RUF coi là dễ nhầm.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+strict = true
+packages = ["reform"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_package = "reform"
+include_external_packages = true
+
+# Ngoặc đơn nghĩa là mô-đun chưa có. Bỏ ngoặc khi tạo mô-đun đó.
+# exhaustive bắt mọi mô-đun mới phải được khai báo ở đây.
+[[tool.importlinter.contracts]]
+name = "Layer order"
+type = "layers"
+containers = ["reform"]
+exhaustive = true
+layers = [
+  "main",
+  "api",
+  "(services)",
+  "(storage)",
+  "(worker)",
+  "(kinds)",
+  "(engines) | (exchange) | (quality) | (render) | (vision)",
+  "(geometry)",
+  "contracts",
+]
+
+[[tool.importlinter.contracts]]
+# Kiểm cả import gián tiếp. Thêm services và storage vào source_modules khi tạo chúng.
+name = "API process loads no compute libraries"
+type = "forbidden"
+source_modules = ["reform.main", "reform.api"]
+forbidden_modules = ["cv2", "numpy", "trimesh", "shapely", "PIL"]
