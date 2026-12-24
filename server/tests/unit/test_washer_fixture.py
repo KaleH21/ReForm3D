@@ -49,12 +49,17 @@ def test_image_matches_the_nominal_measurements(tmp_path: Path) -> None:
     diameter_mm = 2 * np.sqrt(hole.sum() / np.pi) / PX_PER_MM
 
     assert abs(diameter_mm - 12.0) <= 0.1
-    np.testing.assert_allclose(_centroid_mm(hole), (4.0, 0.0), atol=0.05)
-    np.testing.assert_allclose(_centroid_mm(marker), (0.0, 13.0), atol=0.05)
+    np.testing.assert_allclose(_centroid_mm(hole), (4.0, 0.0), atol=0.01)
+    np.testing.assert_allclose(_centroid_mm(marker), (0.0, 13.0), atol=0.01)
 
 
-def test_algorithm_input_does_not_leak_check_measurements(tmp_path: Path) -> None:
+def test_json_files_hold_the_nominal_values_and_input_leaks_no_truth(tmp_path: Path) -> None:
     make_washer(tmp_path)
     params = json.loads((tmp_path / "input" / "params.json").read_text(encoding="utf-8"))
     truth = json.loads((tmp_path / "truth" / "measurements.json").read_text(encoding="utf-8"))
-    assert not params.keys() & truth.keys()
+    assert params == {"outerDiameterMm": 40.0, "thicknessMm": 3.0}
+    assert truth == {
+        "holeDiameterMm": 12.0,
+        "holeCenterMm": [4.0, 0.0],
+        "markerCenterMm": [0.0, 13.0],
+    }

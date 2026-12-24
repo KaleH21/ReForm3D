@@ -1,7 +1,7 @@
 # Trạng thái dự án
 
 **Hiện tại:** có khung mã với một endpoint `/api/v1/health` và một trang hiện trạng thái kết nối. Chưa có chức năng dựng, chưa chạy ca nghiệm thu nào.
-**Việc kế tiếp:** M1.3
+**Việc kế tiếp:** M1.4
 
 Trạng thái công việc dùng một trong năm giá trị: chưa làm, đang làm, bị chặn, chờ kiểm tra, đạt. Kết luận của từng ca kiểm thử theo quy ước riêng trong [ma trận nghiệm thu](../docs/05-ACCEPTANCE.md).
 
@@ -13,7 +13,7 @@ Mỗi lát là một thay đổi nhỏ có test. Làm từ trên xuống. Mã vi
 |---|---|---|---|
 | M1.1 | Khung repo: git, `.gitignore`, uv, pnpm, lệnh chung, `import-linter` | `pnpm check` xanh; một import sai ranh giới làm nó đỏ | Đạt |
 | M1.2 | Script sinh ảnh vòng 40 mm, lỗ 12 mm lệch 4 mm, có dấu màu; số đo chuẩn để riêng | Chạy hai lần cho cùng hash | Đạt |
-| M1.3 | Đơn vị và hệ trục trong `geometry/` | Bốn điểm chuẩn đi rồi về đúng, kể cả có node cha | Chưa làm |
+| M1.3 | Đơn vị và hệ trục trong `geometry/` | Bốn điểm chuẩn đi rồi về đúng, kể cả có node cha | Đạt |
 | M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Chưa làm |
 | M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Chưa làm |
 | M1.6 | Ghi GLB và đọc lại độc lập | glTF Validator không có lỗi, kích thước đúng theo mét | Chưa làm |
@@ -49,6 +49,13 @@ Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước 
 ## Nhật ký
 
 Ghi mới nhất lên đầu. Mỗi mục gồm ngày, lát việc, thay đổi, lệnh và kết quả, vấn đề còn mở. Không xóa lần thất bại.
+
+**2026-12-24 • M1.3 đạt.** `reform/geometry/axes.py` đổi điểm, hướng và ma trận node giữa hệ mô hình (mm, Z lên) và glTF (m, Y lên). `geometry` đã được bỏ ngoặc trong `importlinter`.
+
+- Test: bốn điểm chuẩn đi rồi về, điểm (10, 20, 3) mm thành (0,010; 0,003; −0,020) m, không lật tay, hai node cha-con có xoay, dịch, co giãn ghép ra cùng kết quả ở hai hệ.
+- Rà lại M1.2 và M1.3 bằng 14 lỗi cố ý: 3 lỗi lọt test (giá trị trong JSON, ảnh lệch nửa pixel), đã bổ sung test. Hướng có độ dài 0 trước đây cho NaN, nay báo `ValueError`.
+- `pnpm check` xanh, 13 test server và 2 test web.
+- Phép đổi từ pixel ảnh sang mm (đảo chiều v) làm cùng M1.4.
 
 **2026-12-24 • M1.2 đạt.** `fixtures/make_washer.py` ghi `input/` (ảnh 800 × 800, 16 px/mm, `params.json`) và `truth/measurements.json`. Thêm NumPy 2.5.5 và Pillow 13.0.0.
 
