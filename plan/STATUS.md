@@ -1,7 +1,7 @@
 # Trạng thái dự án
 
 **Hiện tại:** có khung mã với một endpoint `/api/v1/health` và một trang hiện trạng thái kết nối. Chưa có chức năng dựng, chưa chạy ca nghiệm thu nào.
-**Việc kế tiếp:** M1.2
+**Việc kế tiếp:** M1.3
 
 Trạng thái công việc dùng một trong năm giá trị: chưa làm, đang làm, bị chặn, chờ kiểm tra, đạt. Kết luận của từng ca kiểm thử theo quy ước riêng trong [ma trận nghiệm thu](../docs/05-ACCEPTANCE.md).
 
@@ -12,7 +12,7 @@ Mỗi lát là một thay đổi nhỏ có test. Làm từ trên xuống. Mã vi
 | Lát | Kết quả | Xong khi | Trạng thái |
 |---|---|---|---|
 | M1.1 | Khung repo: git, `.gitignore`, uv, pnpm, lệnh chung, `import-linter` | `pnpm check` xanh; một import sai ranh giới làm nó đỏ | Đạt |
-| M1.2 | Script sinh ảnh vòng 40 mm, lỗ 12 mm lệch 4 mm, có dấu màu; số đo chuẩn để riêng | Chạy hai lần cho cùng hash | Chưa làm |
+| M1.2 | Script sinh ảnh vòng 40 mm, lỗ 12 mm lệch 4 mm, có dấu màu; số đo chuẩn để riêng | Chạy hai lần cho cùng hash | Đạt |
 | M1.3 | Đơn vị và hệ trục trong `geometry/` | Bốn điểm chuẩn đi rồi về đúng, kể cả có node cha | Chưa làm |
 | M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Chưa làm |
 | M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Chưa làm |
@@ -49,6 +49,13 @@ Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước 
 ## Nhật ký
 
 Ghi mới nhất lên đầu. Mỗi mục gồm ngày, lát việc, thay đổi, lệnh và kết quả, vấn đề còn mở. Không xóa lần thất bại.
+
+**2026-12-24 • M1.2 đạt.** `fixtures/make_washer.py` ghi `input/` (ảnh 800 × 800, 16 px/mm, `params.json`) và `truth/measurements.json`. Thêm NumPy 2.5.5 và Pillow 13.0.0.
+
+- Chạy script ở hai tiến trình riêng cho cùng SHA-256 cả ba tệp (`washer.png` bắt đầu bằng `24015663`).
+- Test đo lại từ ảnh: đường kính ngoài 40 ± 0,2 mm, lỗ 12 ± 0,1 mm tại (4, 0), dấu màu tại (0, 13); thông số đầu vào không chứa số đo đối chứng.
+- `pnpm check` xanh, 5 test server và 2 test web.
+- Hash chỉ được bảo đảm trên cùng phiên bản Pillow đã khóa.
 
 **2026-12-24 • M1.1 đạt.** Chủ dự án duyệt quyết định 0001. Dựng khung repo.
 
