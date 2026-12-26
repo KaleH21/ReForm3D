@@ -2,7 +2,7 @@
 
 Website chạy trên máy cá nhân, biến ảnh 2D thành mô hình 3D chỉnh sửa được và xuất GLB. Chạy bằng CPU, không cần API key, dùng được khi ngắt mạng, giao diện tiếng Việt.
 
-> **Hiện trạng:** mới có khung mã nguồn, chưa dựng được mô hình. Tiến độ nằm ở [plan/STATUS.md](plan/STATUS.md).
+> **Hiện trạng:** giao diện đã có thư viện dự án và nhập ảnh. Dựng vòng đệm và xuất GLB đã chạy qua API. Tiến độ nằm ở [plan/STATUS.md](plan/STATUS.md).
 
 | Loại | Dựng được gì | Kế hoạch |
 |---|---|---|
@@ -29,8 +29,12 @@ Cần Node 24, pnpm 10, Python 3.12.
 python -m pip install --user uv==0.14.0
 pnpm run setup
 pnpm check
-pnpm dev        # mở http://127.0.0.1:5273
+pnpm dev        # mở URL /session?code=… do API in ra
 ```
+
+Để chạy bản đã biên dịch, dùng `pnpm --dir web build` rồi `pnpm start`. Mỗi lần khởi động, mở liên kết phiên dùng một lần do máy chủ in ra. Tải lại trang trong cùng trình duyệt sẽ giữ phiên.
+
+`pnpm test:browser` chạy trên kho tạm, dùng Playwright Core 1.65.2 và Chromium Headless Shell 1255 đã cài. Nếu máy phát triển chưa có trình duyệt thử, chuẩn bị trước bằng `pnpm exec playwright-core install chromium --only-shell` khi có mạng. Ứng dụng không tự tải trình duyệt.
 
 ## Tài liệu
 

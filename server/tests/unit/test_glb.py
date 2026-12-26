@@ -29,6 +29,14 @@ def content(washer: Washer) -> bytes:
     return encode_glb(*washer, name="washer")
 
 
+def test_readback_blocks_actual_crack(washer: Washer) -> None:
+    mesh, materials = washer
+    opened = replace(mesh, triangles=mesh.triangles[:-1], groups=mesh.groups[:-1])
+    with pytest.raises(ReformError, match="EXPORT_CHECK_FAILED") as failure:
+        verify_glb(encode_glb(opened, materials, "open"), opened, 1, require_solid=True)
+    assert failure.value.details["reason"] == "open or inverted solid"
+
+
 def _with_external_buffer(content: bytes) -> bytes:
     json_end = 20 + int.from_bytes(content[12:16], "little")
     document = json.loads(content[20:json_end])

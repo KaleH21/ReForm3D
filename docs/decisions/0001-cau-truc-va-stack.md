@@ -19,7 +19,7 @@ Bản thiết kế đầu chia mã thành `apps/web`, `apps/server`, `apps/worke
 
 ## Stack
 
-Phiên bản là bản mới nhất trên PyPI và npm ngày 2026-12-24. Đã đọc metadata để biết có wheel Windows x64 cho Python 3.12. **Chưa cài, chưa chạy, chưa kiểm tra các gói tương thích với nhau.**
+Đề xuất ban đầu ngày 2026-12-24. Kết quả M1.7 ngày 2026-12-26 ở cuối trang. Chỉ khóa các gói đã dùng trong `server/uv.lock`, `engines/*/uv.lock` và `pnpm-lock.yaml`. Các thư viện UI chưa có trong lockfile vẫn là đề xuất.
 
 | Phần | Đề xuất | Giấy phép |
 |---|---|---|
@@ -35,9 +35,9 @@ Phiên bản là bản mới nhất trên PyPI và npm ngày 2026-12-24. Đã đ
 | Canvas | Konva 10.14.0 qua react-konva 19.3.2 | MIT |
 | Xem tăng tốc | three 0.188.0, nạp trễ | MIT |
 | Công cụ dev | Ruff, mypy, import-linter, pytest, Biome, Vitest, Playwright, openapi-typescript | MIT, Apache-2.0 hoặc BSD-2 |
-| CAD | CadQuery 2.8.0, ezdxf 1.4.5 | Apache-2.0, cần xác minh |
-| Quét | pycolmap 4.2.1 cho S1–S2, OpenMVS cho S4 | BSD-3; OpenMVS cần xét riêng |
-| Motion | MediaPipe 1.5.0, PyAV 19.1.0 | Apache-2.0, BSD-3; FFmpeg đi kèm cần xét riêng |
+| CAD | CadQuery 2.8.0, cadquery-ocp 7.9.3.1.1, ezdxf 1.4.5 | Rà soát cả OCP trước khi đóng gói |
+| Quét | pycolmap 4.2.1, OpenMVS 2.4.0 | OpenMVS AGPL-3.0, để ngoài bản cài |
+| Motion | OpenCV DNN 5.1.0.95, Pose Landmarker Lite, PyAV 19.1.0 | Xét riêng trọng số và FFmpeg đi kèm |
 
 ## Điều đã biết cần xử lý
 
@@ -48,12 +48,14 @@ Phiên bản là bản mới nhất trên PyPI và npm ngày 2026-12-24. Đã đ
 - Trimesh phù hợp với lưới tĩnh. Skin, morph và clip cần bộ ghi riêng và một trình đọc khác để kiểm.
 - `gltf-validator` trên npm cần Node, còn bản cài cho người dùng không có Node. Dùng nó khi phát triển; ở bản cài dùng bộ đọc độc lập trong `quality/`.
 
-## Bước 01 phải trả lời
+## Kết quả M1.7
 
-1. Bộ lõi cài cùng nhau trên máy sạch và chạy được vòng đệm hay không.
-2. ~~Rasterizer NumPy vẽ 512 px mất bao lâu, có cần Numba không.~~ Đã trả lời ở M1.5: 45–251 ms cho vòng đệm, chưa cần Numba.
-3. pygltflib ghi và đọc lại được skin hay không.
-4. Có bước làm dày nào chạy được bằng CPU và được phép phân phối hay không.
+1. Lõi cài lại được trong môi trường Python trống từ cache offline, qua 65 test gồm vòng đệm. Web cài lại riêng và build thành công. Chưa thử trên hệ điều hành sạch, giữ ca REL-01 ở 12.
+2. Giữ NumPy. M1.5 đo 45–251 ms cho vòng đệm ở 512 px, chưa cần Numba.
+3. Giữ pygltflib 1.16.5 để ghi skin, morph và clip. Trình đọc độc lập trong test tính đúng tư thế cổ tay sau khi gập khuỷu. Chưa tích hợp vào bộ xuất lưới tĩnh.
+4. [OpenMVS 2.4.0](https://github.com/cdcseacave/openMVS/blob/v2.4.0/LICENSE) có giấy phép AGPL v3. Phân phối có điều kiện, gồm nghĩa vụ về giấy phép và mã nguồn tương ứng theo [điều 6](https://www.gnu.org/licenses/agpl-3.0.html#section6). Chưa duyệt bản nhị phân và thư viện kèm theo. Giữ gói thử riêng, xét lại ở 08 và 12.
+
+Xem [báo cáo thử nghiệm](../../reports/M1.7-63d6f37.md) để tái lập và kiểm tra tài nguyên ngoài lockfile.
 
 ## Đổi quyết định khi
 

@@ -19,7 +19,9 @@ from reform.geometry.mesh import FaceGroup, Mesh
 from reform.geometry.region import Region
 
 
-def extrude_regions(regions: Sequence[Region], thickness_mm: float) -> Mesh:
+def extrude_regions(
+    regions: Sequence[Region], thickness_mm: float, *, unwrap_sides: bool = False
+) -> Mesh:
     """Đùn theo -Z; mặt trước nằm ở z = 0. Giữ mọi lỗ và mọi vùng rời."""
     if not (math.isfinite(thickness_mm) and thickness_mm > 0):
         raise ReformError("THICKNESS_NOT_POSITIVE", field="recipe.thicknessMm")
@@ -31,13 +33,21 @@ def extrude_regions(regions: Sequence[Region], thickness_mm: float) -> Mesh:
     triangles: list[NDArray[np.uint32]] = []
     groups: list[NDArray[np.uint8]] = []
     vertex_count = 0
+    uvs: list[NDArray[np.float64]] = []
     for region in regions:
-        solid = _extrude_region(region, thickness_mm)
+        solid = _extrude_region(region, thickness_mm, unwrap_sides)
+        if solid.uv is not None:
+            uvs.append(solid.uv)
         positions.append(solid.positions_mm)
         triangles.append(solid.triangles + np.uint32(vertex_count))
         groups.append(solid.groups)
         vertex_count += len(solid.positions_mm)
-    return Mesh(np.concatenate(positions), np.concatenate(triangles), np.concatenate(groups))
+    return Mesh(
+        np.concatenate(positions),
+        np.concatenate(triangles),
+        np.concatenate(groups),
+        np.concatenate(uvs) if uvs else None,
+    )
 
 
 def _reject_crossing_outlines(regions: Sequence[Region]) -> None:
@@ -50,7 +60,7 @@ def _reject_crossing_outlines(regions: Sequence[Region]) -> None:
         )
 
 
-def _extrude_region(region: Region, thickness_mm: float) -> Mesh:
+def _extrude_region(region: Region, thickness_mm: float, unwrap_sides: bool) -> Mesh:
     rings = [_clean_ring(region.outer, counter_clockwise=True)]
     rings += [_clean_ring(hole, counter_clockwise=False) for hole in region.holes]
     ring_ends = np.cumsum([len(ring) for ring in rings])
@@ -71,7 +81,7 @@ def _extrude_region(region: Region, thickness_mm: float) -> Mesh:
         ]
     )
 
-    return Mesh(
+    mesh = Mesh(
         positions_mm=np.concatenate(
             [
                 np.column_stack([outline, np.zeros(count)]),
@@ -84,6 +94,32 @@ def _extrude_region(region: Region, thickness_mm: float) -> Mesh:
             [len(front), len(back), len(walls)],
         ),
     )
+    if not unwrap_sides:
+        return mesh
+    # Tách hai nắp khỏi dải cạnh. Mỗi vòng có một đường nối tại U=0 và U=1.
+    strips = []
+    for ring in rings:
+        closed = np.concatenate([ring, ring[:1]])
+        distance = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(closed, axis=0), axis=1))]
+        strips.append(distance / distance[-1])
+    u = np.concatenate(strips)
+    offsets = np.repeat(np.arange(len(rings)), [len(ring) for ring in rings])
+    i = start + offsets + 2 * count
+    j = i + len(u)
+    mesh.triangles[-2 * count : -count] = np.column_stack([i, j, j + 1])
+    mesh.triangles[-count:] = np.column_stack([i, j + 1, i + 1])
+    closed_ids = np.insert(start, ring_ends, np.r_[0, ring_ends[:-1]])
+    positions = np.concatenate(
+        [mesh.positions_mm, mesh.positions_mm[closed_ids], mesh.positions_mm[closed_ids + count]]
+    )
+    uv = np.concatenate(
+        [
+            np.zeros((2 * count, 2)),
+            np.column_stack([u, np.zeros_like(u)]),
+            np.column_stack([u, np.ones_like(u)]),
+        ]
+    )
+    return Mesh(positions, mesh.triangles, mesh.groups, uv)
 
 
 def _clean_ring(ring: NDArray[np.float64], *, counter_clockwise: bool) -> NDArray[np.float64]:

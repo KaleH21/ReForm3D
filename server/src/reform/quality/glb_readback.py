@@ -21,12 +21,16 @@ class GlbReadback:
     texture_count: int
 
 
-def verify_glb(content: bytes, mesh: Mesh, texture_count: int) -> GlbReadback:
+def verify_glb(
+    content: bytes, mesh: Mesh, texture_count: int, *, require_solid: bool = False
+) -> GlbReadback:
     """Đọc GLB bằng Trimesh và so với mô hình nguồn. Khác nhau thì không được công bố."""
     if _mentions_external_file(content):
         raise _mismatch("external resource")
     try:
-        found = _read(content)
+        found = _read(content, require_solid)
+    except ReformError:
+        raise
     except Exception as error:  # Trimesh ném nhiều loại lỗi khác nhau với tệp hỏng
         raise _mismatch(f"unreadable: {type(error).__name__}") from error
 
@@ -45,11 +49,17 @@ def verify_glb(content: bytes, mesh: Mesh, texture_count: int) -> GlbReadback:
     return found
 
 
-def _read(content: bytes) -> GlbReadback:
+def _read(content: bytes, require_solid: bool) -> GlbReadback:
     scene = trimesh.load_scene(io.BytesIO(content), file_type="glb", process=False)
     materials = [getattr(part.visual, "material", None) for part in scene.geometry.values()]
     parts = [part for part in scene.dump() if isinstance(part, trimesh.Trimesh)]
     corners = np.concatenate([part.triangles.reshape(-1, 3) for part in parts])
+    if require_solid:
+        # Chỉ hàn các vị trí trùng khít trên bản kiểm tra, giữ seam UV trong tệp.
+        vertices, indices = np.unique(corners, axis=0, return_inverse=True)
+        solid = trimesh.Trimesh(vertices=vertices, faces=indices.reshape(-1, 3), process=False)
+        if not solid.is_volume:
+            raise _mismatch("open or inverted solid")
     return GlbReadback(
         min_m=corners.min(axis=0),
         max_m=corners.max(axis=0),

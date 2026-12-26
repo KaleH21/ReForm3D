@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 from numpy.typing import NDArray
 
-from reform.geometry.mesh import Mesh
+from reform.geometry.mesh import FaceGroup, Mesh
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,4 +48,20 @@ def model_from_image_region(region_px: Region, placement: ImagePlacement) -> Reg
 def with_image_uv(mesh: Mesh, placement: ImagePlacement, image_size_px: tuple[int, int]) -> Mesh:
     """Gán UV theo vị trí của đỉnh trên ảnh (rộng, cao)."""
     points_px = placement.image_from_model(mesh.positions_mm[:, :2])
-    return replace(mesh, uv=(points_px + 0.5) / np.array(image_size_px))
+    uv = (points_px + 0.5) / np.array(image_size_px)
+    if mesh.uv is not None:
+        sides = mesh.triangles[mesh.groups == FaceGroup.SIDE]
+        uv[sides] = mesh.uv[sides]
+    return replace(mesh, uv=uv)
+
+
+def with_back_uv(mesh: Mesh, bounds: tuple[int, int, int, int], size: tuple[int, int]) -> Mesh:
+    """Ảnh sau chụp thẳng, cùng chiều trên. Đảo X một lần khi nhìn từ -Z."""
+    assert mesh.uv is not None
+    ids = np.unique(mesh.triangles[mesh.groups == FaceGroup.BACK])
+    xy = mesh.positions_mm[ids, :2]
+    left, top, right, bottom = bounds
+    ratio = (xy.max(axis=0) - xy) / np.ptp(xy, axis=0)
+    uv = mesh.uv.copy()
+    uv[ids] = ((left, top) + ratio * (right - left, bottom - top)) / size
+    return replace(mesh, uv=uv)

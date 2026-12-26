@@ -1,7 +1,7 @@
 # Trạng thái dự án
 
-**Hiện tại:** đã dựng khối vòng đệm có lỗ từ ảnh vẽ được bằng CPU từ mọi góc và xuất GLB, mới gọi được từ test. Giao diện và API chỉ có trang trạng thái kết nối. Chưa chạy ca nghiệm thu nào.
-**Việc kế tiếp:** M1.7
+**Hiện tại:** M2.2 đạt trên mẫu vòng đệm hai mặt tổng hợp. [Báo cáo O1](../reports/M2.2-63d6f37.md).
+**Đang làm:** Tạm dừng theo yêu cầu sau M2.2. M2.3 chưa bắt đầu.
 
 Trạng thái công việc dùng một trong năm giá trị: chưa làm, đang làm, bị chặn, chờ kiểm tra, đạt. Kết luận của từng ca kiểm thử theo quy ước riêng trong [ma trận nghiệm thu](../docs/05-ACCEPTANCE.md).
 
@@ -17,26 +17,35 @@ Mỗi lát là một thay đổi nhỏ có test. Làm từ trên xuống. Mã vi
 | M1.4 | Mask → contour có lỗ → mesh đùn | Lỗ thông, khối kín, đổi 3 sang 6 mm chỉ đổi trục dày | Đạt |
 | M1.5 | Rasterizer CPU có z-buffer | Bốn góc nhìn đúng hướng dấu màu, có số đo thời gian | Đạt |
 | M1.6 | Ghi GLB và đọc lại độc lập | glTF Validator không có lỗi, kích thước đúng theo mét | Đạt |
-| M1.7 | Thử sớm scan, CAD, rig, video, offline | Bốn câu hỏi ở [quyết định 0001](../docs/decisions/0001-cau-truc-va-stack.md) có câu trả lời, phiên bản được khóa | Chưa làm |
-| M1.8 | SQLite, di trú, kho tệp, API dự án | Tạo, tìm, nhân bản, xóa qua API; di trú lỗi thì chỉ đọc | Chưa làm |
-| M1.9 | Nhập ảnh, bản nháp, phiên bản | DATA-01 | Chưa làm |
-| M1.10 | Worker nặng, SSE, hủy, chống trùng | DATA-02 | Chưa làm |
-| M1.11 | Phục hồi sau khi tắt đột ngột | DATA-03 | Chưa làm |
-| M1.12 | Worker tương tác và API xem thử | DATA-04 | Chưa làm |
-| M1.13 | Web: biến CSS theo [thiết kế UI](../docs/07-UI_UX_DESIGNE.md), thư viện dự án, chọn loại, nhập ảnh | Tạo dự án, nhập nhiều ảnh, tải lại trang vẫn còn | Chưa làm |
-| M1.14 | Web: mask, contour, đo, undo, tự lưu | UX-01 | Chưa làm |
-| M1.15 | Web: dựng, xem CPU, xuất, mở lại | CORE-02; luồng vòng đệm qua Playwright khi tắt WebGL và chặn mạng | Chưa làm |
+| M1.7 | Thử sớm scan, CAD, rig, video, offline | Bốn câu hỏi ở [quyết định 0001](../docs/decisions/0001-cau-truc-va-stack.md) có câu trả lời, phiên bản được khóa | Đạt |
+| M1.8 | SQLite, di trú, kho tệp, API dự án | Tạo, tìm, nhân bản, xóa qua API; di trú lỗi thì chỉ đọc | Đạt |
+| M1.9 | Nhập ảnh, bản nháp, phiên bản | DATA-01 | Đạt |
+| M1.10 | Worker nặng, SSE, hủy, chống trùng | DATA-02 | Đạt |
+| M1.11 | Phục hồi sau khi tắt đột ngột | DATA-03 | Đạt |
+| M1.12 | Worker tương tác và API xem thử | DATA-04 | Đạt |
+| M1.13 | Web: biến CSS theo [thiết kế UI](../docs/07-UI_UX_DESIGNE.md), thư viện dự án, chọn loại, nhập ảnh | Tạo dự án, nhập nhiều ảnh, tải lại trang vẫn còn | Đạt |
+| M1.14 | Web: mask, contour, đo, undo, tự lưu | UX-01 | Đạt |
+| M1.15 | Web: dựng, xem CPU, xuất, mở lại | CORE-02; luồng vòng đệm qua Playwright khi tắt WebGL và chặn mạng | Đạt |
 
-Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước các mốc sau vì kết quả M1 sẽ làm chúng thay đổi.
+## Lát việc của 04
+
+| Lát | Kết quả | Xong khi | Trạng thái |
+|---|---|---|---|
+| M2.1 | Hướng dẫn chọn đường dựng theo nguồn | O4, ảnh tượng đơn có cảnh báo thiếu chiều sâu và giới hạn quét | Đạt |
+| M2.2 | Đùn, nguồn mặt sau, màu cạnh, UV và kiểm tra seam | O1 trên GLB, giữ đúng tâm lỗ và hướng hai mặt, ghi rõ phần ước lượng | Đạt |
+| M2.3 | Sửa contour nhiều vùng, đảo, lỗi cạnh và bo | O2, định vị giao cắt, giữ lỗ, hoàn tác và giới hạn sai số | Chưa làm |
+| M2.4 | Xoay biên dạng, sửa trục và bán kính | Bình hở 60 mm có lòng, vành, đáy, không nứt seam | Chưa làm |
+| M2.5 | Cụm khối và quai quét theo đường tâm | O3 có một quai lệch, sửa và kiểm tra từng bộ phận | Chưa làm |
+| M2.6 | Đầu ra đồ vật | OBJ-01, GLB đọc lại, STL có điều kiện, ảnh CPU, công thức và báo cáo vùng khuất | Chưa làm |
 
 ## Tổng quan theo kế hoạch
 
 | Mã | Phạm vi | Trạng thái | Bằng chứng cần có |
 |---|---|---|---|
-| 01 | Khả thi | Đang làm | M1.1–M1.7 |
-| 02 | Nền tảng | Chưa làm | M1.8–M1.12 |
-| 03 | Studio | Chưa làm | M1.13–M1.15, UX-02 |
-| 04 | Đồ vật | Chưa làm | O1–O4; O5 làm cùng 08 |
+| 01 | Khả thi | Đạt | M1.1–M1.7, [báo cáo](../reports/M1.7-63d6f37.md) |
+| 02 | Nền tảng | Đạt | M1.8–M1.12 |
+| 03 | Studio | Đạt | M1.13–M1.15, [UX-02](../reports/M1.15-63d6f37.md) trên vòng đệm |
+| 04 | Đồ vật | Đang làm | O1–O4; O5 làm cùng 08 |
 | 05 | Sản phẩm | Chưa làm | P1–P4 |
 | 06 | Điện tử | Chưa làm | E1–E6 |
 | 07 | Nhân vật | Chưa làm | C1–C5 |
@@ -49,6 +58,28 @@ Khi M1 đạt, chia 04 thành các lát cùng dạng này. Không chia trước 
 ## Nhật ký
 
 Ghi mới nhất lên đầu. Mỗi mục gồm ngày, lát việc, thay đổi, lệnh và kết quả, vấn đề còn mở. Không xóa lần thất bại.
+
+**2026-12-26 • M2.2 đạt.** [O1](../reports/M2.2-63d6f37.md). Đã chạy `pnpm contracts`. Lần kiểm tra đầu có lỗi định dạng và Validator báo UNUSED_OBJECT với UV cạnh. Đã sửa định dạng, dùng texture màu cạnh 1 × 1. `pnpm test:browser` và `pnpm test:all` qua, gồm `pnpm check`, 69 unit Python, 4 web, 20 tích hợp và Playwright. Hai GLB dày 3 và 6 mm giữ tâm lỗ +4 mm. Mẫu tổng hợp chụp thẳng, cần kiểm tra dấu khi dùng ảnh thật. Dừng trước M2.3 theo yêu cầu.
+
+**2026-12-26 • M2.1 đạt.** [O4](../reports/M2.1-63d6f37.md). `pnpm test:browser` qua. `pnpm check` lần đầu lỗi định dạng lệnh nhập ảnh tượng trong Playwright, chạy lại Biome và `pnpm check` xanh. Tiếp M2.2.
+
+**2026-12-26 • M1.15 đạt.** [CORE-02, UX-02](../reports/M1.15-63d6f37.md). `pnpm contracts`, `pnpm test:all` qua 66 unit Python, 4 web, 20 tích hợp và Playwright. Bổ sung đo tâm lỗ, Tab, khôi phục phiên bản rồi chạy lại `pnpm test:browser` và `pnpm check` đều qua. Chưa có ảnh thật. Theo dõi tách sheet, quản lý bộ phận và đối chiếu đa góc khi mở rộng editor. Tiếp M2.1.
+
+**2026-12-26 • M1.14 đạt.** [UX-01](../reports/M1.14-63d6f37.md). `pnpm contracts`, `pnpm test:all` qua 90 test và `pnpm test:browser` qua ca đo, sửa, tự lưu và mở lại. Đã sửa lỗi worker khi ghi thông báo tiếng Việt qua pipe Windows. Nét sửa đi vào GLB thật. Cần nối giao diện dựng, xem và xuất ở M1.15.
+
+**2026-12-26 • M1.13 đạt.** [Ảnh và kết quả](../reports/M1.13-63d6f37.md). `pnpm contracts`, `pnpm test:all` (83 test), `pnpm probe:offline`, `pnpm check` và `pnpm test:browser` qua. Playwright ban đầu không tìm thấy thư viện, đã thay trang trạng thái và sửa lỗi kiểu trả về sau DELETE cùng nhãn vùng thả. Đưa Playwright Core vào từ M1.13 để kiểm thử luồng lưu thật. Còn chỉnh mask, nắn và đo ở M1.14.
+
+**2026-12-26 • M1.12 đạt.** [DATA-04](../reports/M1.12-63d6f37.md). `pnpm contracts` và `pnpm test:all` qua 83 test (63 Python, 2 web, 18 tích hợp). Worker tương tác riêng vẽ PNG, bỏ số thứ tự cũ, tự mở lại sau khi bị dừng. Đã kiểm tra kho gần đầy, bổ sung thông tin khả năng gói. Chưa tích hợp các gói nâng cao vào ứng dụng.
+
+**2026-12-26 • M1.11 đạt.** [DATA-03](../reports/M1.11-63d6f37.md). Lần đầu job vẫn running sau khi tắt API. Đã thêm khóa kho, phục hồi trạng thái và dọn tệp dở trước khi khởi chạy worker. `pnpm test:all` qua 80 test gồm tắt đột ngột với và không có yêu cầu hủy.
+
+**2026-12-26 • M1.10 đạt.** [DATA-02](../reports/M1.10-63d6f37.md). Sau khi sửa định dạng, `pnpm test:all` xanh với 63 test Python, 2 web và 12 tích hợp. Worker dựng và đọc lại GLB thật, API công bố theo revision, SSE hỗ trợ đọc bù. Thử hủy ở hàng đợi, khi chạy và ngay trước commit.
+
+**2026-12-26 • M1.9 đạt.** [DATA-01](../reports/M1.9-63d6f37.md). `pnpm contracts` và `pnpm test:all` xanh, 74 test. Gửi từng ảnh theo luồng để cô lập lỗi, kiểm tra bằng worker và tái dùng nguồn trùng. Lưu nhánh không đổi bản nháp. Bản sao có nguồn và ID riêng, bắt đầu từ nháp hiện tại.
+
+**2026-12-26 • M1.8 đạt.** `pnpm contracts` và `pnpm test:all` qua 63 test đơn vị Python, 2 web và 5 tích hợp. `test_projects.py` kiểm tra phiên, Origin, tìm tiếng Việt, sao chép tệp độc lập, xóa, mở lại và di trú hỏng sau DROP TABLE có rollback, backup và chỉ đọc. Dùng URL phiên một lần từ `pnpm dev` hoặc `pnpm start` sau khi build web. Còn kiểm tra máy gần đầy đĩa và ảnh nhập ở M1.9.
+
+**2026-12-26 • M1.7 đạt.** [Báo cáo](../reports/M1.7-63d6f37.md) và [quyết định 0001](../docs/decisions/0001-cau-truc-va-stack.md). Cài lại lõi và web từ cache offline. `pnpm check` xanh sau khi sửa thứ tự import (63 test Python, 2 web), `pnpm test:integration` qua 2 test gồm rig. Các lệnh `pnpm probe:cad`, `probe:motion`, `probe:mvs` và `probe:offline` với Chromium đều qua. Đã sửa cảnh báo PyAV và PLY, kiểm tra lại PLY bằng 2 test cùng tệp thật. Edge có kết nối ngoài, giữ ca kiểm tra cô lập mạng toàn máy ở 11–12. Chưa duyệt phân phối gói nâng cao. Tiếp theo M1.8.
 
 **2026-12-24 • M1.6 đạt.** `exchange/glb.py` ghi GLB tự chứa bằng pygltflib; `quality/glb_readback.py` đọc lại bằng Trimesh và so với mô hình trước khi cho công bố. `Material` chuyển sang `geometry/material.py` để vẽ và xuất dùng chung.
 

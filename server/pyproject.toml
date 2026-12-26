@@ -51,6 +51,10 @@ files = ["src", "scripts", "tests", "../fixtures"]
 mypy_path = "src:../fixtures:tests"
 
 [[tool.mypy.overrides]]
+module = "psutil" # chỉ kiểm tra PID trong test tắt đột ngột
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = "pygltflib"  # không có kiểu; chỉ dùng trong exchange/glb.py
 ignore_missing_imports = true
 
@@ -72,9 +76,9 @@ exhaustive = true
 layers = [
   "main",
   "api",
-  "(services)",
-  "(storage)",
-  "(worker)",
+  "services",
+  "storage",
+  "worker",
   "(kinds)",
   "(engines) | exchange | quality | render | vision",
   "geometry",
@@ -85,5 +89,5 @@ layers = [
 # Kiểm cả import gián tiếp. Thêm services và storage vào source_modules khi tạo chúng.
 name = "API process loads no compute libraries"
 type = "forbidden"
-source_modules = ["reform.main", "reform.api"]
+source_modules = ["reform.main", "reform.api", "reform.services", "reform.storage"]
 forbidden_modules = ["cv2", "numpy", "trimesh", "shapely", "PIL"]

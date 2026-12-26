@@ -85,7 +85,7 @@ def draw_person(progress: float) -> np.ndarray:
 def write_clip(path: Path) -> None:
     with av.open(str(path), "w") as container:
         stream = container.add_stream("mpeg4", rate=30)
-        stream.width, stream.height, stream.pix_fmt = WIDTH, HEIGHT, "yuv420p"
+        stream.cctx.width, stream.cctx.height, stream.cctx.pix_fmt = WIDTH, HEIGHT, "yuv420p"
         stream.codec_context.bit_rate = 4_000_000
         stream.codec_context.time_base = Fraction(1, 1000)
         for index, time_ms in enumerate(TIMES_MS):

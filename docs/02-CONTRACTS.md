@@ -89,6 +89,10 @@ Cả hai chứa cùng một kiểu `ProjectSpec`:
 - Phép đổi nằm ở một hàm trong `geometry/` và chỉ `exchange/` gọi khi ghi. Công cụ ngoài đã đổi đơn vị thì adapter đưa về mm ngay khi nhận.
 - Ảnh PCB nhìn thẳng phải đảo chiều v. Homography chỉ đúng trên mặt phẳng đã hiệu chỉnh.
 - Lưu cả phép thuận lẫn phép nghịch, chỉ làm tròn khi vẽ.
+- Tâm pixel đầu tiên là (0,0). Bản nguồn đã xử lý EXIF được xoay tiếp theo `rotationDeg` chiều kim đồng hồ rồi cắt theo `crop = [x,y,width,height]`. Bốn điểm `plane.points` nằm trên khung sau cắt, từ góc trên trái theo chiều kim đồng hồ. `aspect` là rộng chia cao. Worker tính lại phép nắn từ bốn điểm. `homography` và `inverseHomography` lưu theo hàng từ ảnh đã xử lý EXIF đến ảnh làm việc và ngược lại.
+- Nét `edits` và đoạn chuẩn `scale.segment` dùng tọa độ ảnh làm việc sau nắn. Một nét cọ là một lệnh. Dựng lại mask từ nguồn và lệnh đã chốt. `scale.lengthMm` chia cho khoảng cách hai điểm cho `mmPerPx`. Đổi nguồn, khung hoặc mặt phẳng cần căn lại.
+- Khối đùn dùng tối đa một ảnh `role=texture`, `side=back` khác nguồn dựng. Ảnh sau chụp trực diện, giữ cùng chiều trên với ảnh trước. UV căn theo hộp bao mặt nạ, đảo X khi nhìn từ −Z. Kiểm tra dấu định hướng trên ảnh CPU. Nếu trùng nguồn, có nhiều ảnh sau hoặc không tìm được vùng đủ rộng thì báo `BACK_SOURCE`. Thiếu ảnh sau thì dùng màu xám ước lượng.
+- `recipe.sideColor` là sRGB dạng `#RRGGBB`, mặc định `#6e6e6e`. Cạnh ngoài và từng thành lỗ có U theo độ dài cung chia chu vi riêng, V từ 0 ở trước tới 1 ở sau. GLB lưu màu cạnh bằng ảnh đơn sắc 1 × 1. `material.extras.colorSource` là `photo` hoặc `estimated`. Kiểm tra khối kín trên bản sao ghép các vị trí trùng nhau sau khi đọc lại, giữ nguyên UV trong tệp.
 - Test bắt buộc: ba điểm bất đối xứng không thẳng hàng và một điểm ngoài mặt phẳng, đi rồi về; lặp lại khi node cha có dịch, xoay, tỷ lệ.
 - Ở chế độ `relative`, người dùng xác nhận kích thước quy ước trước khi xuất GLB. STEP bị chặn.
 
@@ -144,8 +148,8 @@ Tiền tố `/api/v1`. Mọi thao tác ghi cần cookie phiên và `Origin` hợ
 | GET, POST | `/projects` | Danh sách phân trang, tạo dự án |
 | GET, PATCH, DELETE | `/projects/{id}` | Chi tiết kèm bản nháp, đổi tên, xóa có xác nhận |
 | POST | `/projects/{id}/duplicate` | Bản sao có vòng đời xóa riêng |
-| POST | `/projects/{id}/assets` | Kết quả theo từng tệp; tệp lỗi không làm hỏng tệp khác |
-| GET | `/assets/{id}/content?variant=original\|thumb` | Nội dung ảnh |
+| POST | `/projects/{id}/assets` | Một tệp dạng octet-stream mỗi yêu cầu, trả Asset. Lô nhiều tệp gửi tuần tự để cô lập lỗi. Ảnh người cần `?consent=true` |
+| GET | `/assets/{id}/content?variant=original\|thumb\|oriented` | Ảnh gốc, ảnh nhỏ hoặc ảnh đã xoay (mặc định) |
 | PUT | `/projects/{id}/draft` | Lưu nháp theo `draftVersion` |
 | GET, POST | `/projects/{id}/revisions` | Lịch sử, chốt nháp thành phiên bản |
 | POST | `/projects/{id}/preview` | Ảnh xem thử theo camera, trả ngay |

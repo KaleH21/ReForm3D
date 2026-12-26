@@ -72,6 +72,17 @@ def similarity(source: Array, target: Array) -> tuple[float, Array, Array]:
     return scale, rotation, mean_target - scale * rotation @ mean_source
 
 
+def count_dense_points(path: Path) -> int:
+    """Chỉ cần số điểm. Mỗi điểm có danh sách camera và trọng số dài khác nhau."""
+    with path.open("rb") as stream:
+        for line in stream:
+            if line.startswith(b"element vertex "):
+                return int(line.split()[2])
+            if line.strip() == b"end_header":
+                break
+    raise ValueError("Thiếu số điểm trong tiêu đề PLY")
+
+
 def read_ply(path: Path) -> tuple[Array, int]:
     """Đỉnh và số mặt của tệp PLY nhị phân little-endian."""
     content = path.read_bytes()
@@ -83,7 +94,9 @@ def read_ply(path: Path) -> tuple[Array, int]:
         if words[0] == "element":
             section = words[1]
             counts[section] = int(words[2])
-        elif words[0] == "property" and section == "vertex" and words[1] != "list":
+        elif words[0] == "property" and section == "vertex":
+            if words[1] == "list":
+                raise ValueError("Đỉnh lưới PLY chứa danh sách có độ dài thay đổi")
             fields.append((words[2], kinds[words[1]]))
     vertices = np.frombuffer(content, np.dtype(fields), counts["vertex"], header_end)
     points = np.column_stack([vertices[axis] for axis in "xyz"]).astype(np.float64)
@@ -143,7 +156,7 @@ def main() -> int:
             "densify",
             lambda: run_openmvs("DensifyPointCloud", mvs, "-i", "scene.mvs", "-o", "dense.mvs"),
         )
-        dense, _ = read_ply(mvs / "dense.ply")
+        dense_count = count_dense_points(mvs / "dense.ply")
         timed(
             "mesh",
             lambda: run_openmvs(
@@ -177,7 +190,7 @@ def main() -> int:
         "sparsePoints": model.num_points3D(),
         "reprojectionErrorPx": round(model.compute_mean_reprojection_error(), 3),
         "cameraMaxErrorMm": round(float(camera_error.max()), 3),
-        "densePoints": len(dense),
+        "densePoints": dense_count,
         "meshFaces": faces,
         "sizeMm": [round(value, 2) for value in size_mm],
         "sizeErrorPercent": [round(100 * value, 2) for value in size_error],
@@ -188,9 +201,10 @@ def main() -> int:
     print(json.dumps(report))
     ok = (
         len(found) == IMAGE_COUNT
+        and dense_count > 0
         and faces > 0
-        and bool(outputs)
-        and max(size_error) < MAX_SIZE_ERROR
+        and outputs.get("model.glb", 0) > 0
+        and all(error < MAX_SIZE_ERROR for error in size_error)
     )
     return 0 if ok else 1
 

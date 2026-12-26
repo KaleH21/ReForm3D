@@ -75,7 +75,10 @@ class _GlbBuilder:
             surface.baseColorTexture = pygltflib.TextureInfo(index=self._add_png(material.texture))
         else:
             surface.baseColorFactor = [*_linear_from_srgb(material.rgb), 1.0]
-        self._gltf.materials.append(pygltflib.Material(name=name, pbrMetallicRoughness=surface))
+        extras = {"colorSource": material.color_source} if material.color_source else {}
+        self._gltf.materials.append(
+            pygltflib.Material(name=name, pbrMetallicRoughness=surface, extras=extras)
+        )
         return len(self._gltf.materials) - 1
 
     def finish(self, primitives: list[pygltflib.Primitive], name: str) -> bytes:

@@ -7,7 +7,8 @@
   },
   "scripts": {
     "setup": "pnpm install && python -m uv sync --directory server",
-    "dev": "concurrently -k -n api,web \"python -m uv run --directory server uvicorn reform.main:app --host 127.0.0.1 --port 8273 --reload\" \"pnpm --dir web dev\"",
+    "dev": "concurrently -k -n api,web \"python -m uv run --directory server uvicorn reform.main:development --factory --host 127.0.0.1 --port 8273 --no-access-log --reload\" \"pnpm --dir web dev\"",
+    "start": "python -m uv run --no-sync --directory server python scripts/launch.py",
     "check": "concurrently -g \"pnpm:check:*\"",
     "check:py-lint": "python -m uv run --no-sync --directory server ruff check --config pyproject.toml . ../fixtures ../engines ../tools && python -m uv run --no-sync --directory server ruff format --config pyproject.toml --check . ../fixtures ../engines ../tools",
     "check:py-types": "python -m uv run --no-sync --directory server mypy",
@@ -18,7 +19,9 @@
     "check:web-tests": "pnpm --dir web test",
     "check:contracts": "pnpm openapi && pnpm types --check",
     "test:integration": "python -m uv run --no-sync --directory server pytest -q tests/integration",
-    "test:all": "pnpm check && pnpm test:integration",
+    "test:all": "pnpm check && pnpm test:integration && pnpm test:browser",
+    "test:browser": "pnpm --dir web build && python -m uv run --no-sync --project server python tools/test_browser.py",
+    "probe:offline": "pnpm --dir web build && python -m uv run --no-sync --project server python tools/run_offline.py server/.venv/Scripts/python.exe tools/probe_browser.py",
     "probe:cad": "python -m uv run --no-sync --project server python tools/run_offline.py engines/cad/.venv/Scripts/python.exe engines/cad/probe.py",
     "probe:mvs": "python -m uv run --no-sync --project server python tools/run_offline.py engines/mvs/.venv/Scripts/python.exe engines/mvs/probe.py",
     "probe:motion": "python -m uv run --no-sync --project server python tools/run_offline.py engines/motion/.venv/Scripts/python.exe engines/motion/probe.py",
@@ -31,6 +34,7 @@
     "concurrently": "10.1.0",
     "gltf-validator": "2.0.0-dev.3.10",
     "openapi-typescript": "7.13.0",
+    "playwright-core": "1.65.2",
     "typescript": "^5.9.0"
   }
 }
